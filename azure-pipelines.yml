@@ -141,3 +141,4 @@ jobs:
         displayName: argocd set profile version
         env:
           ARGOCD_AUTH_TOKEN: $(ARGOCD_AUTH_TOKEN)
+          ARGOCD_SERVER: $(ARGOCD_SERVER)
