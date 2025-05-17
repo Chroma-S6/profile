@@ -1,0 +1,3 @@
+deployment:
+  tag: "invalid_default_tag"
+nameSuffix: "main"

@@ -3,18 +3,40 @@ using Profile.Data.DbContext;
 using Profile.Data.Extensions;
 using Profile.UseCases.Extensions;
 using Microsoft.EntityFrameworkCore;
+using OpenTelemetry.Metrics;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddIdentityServices(builder.Environment.IsDevelopment());
-builder.Services.AddAutoMapper(typeof(Program), typeof(Profile.Data.Extensions.IServiceCollectionExtension),
-    typeof(Profile.UseCases.Extensions.IServiceCollectionExtension));
+builder.Services.AddIdentityServices(builder.Configuration, builder.Environment.IsDevelopment());
+// builder.Services.AddAutoMapper(options =>
+// {
+//     options.AddProfile<ProfileMapping>();
+//     options.AddProfile<Profile.UseCases.Mappings.PostMapping>();
+// });
 builder.Services
     .AddData(builder.Configuration, builder.Environment.IsDevelopment())
     .AddLogic();
+
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(builder =>
+    {
+        builder.AddPrometheusExporter();
+
+        builder.AddMeter("Microsoft.AspNetCore.Hosting",
+            "Microsoft.AspNetCore.Server.Kestrel");
+        builder.AddView("http.server.request.duration",
+            new ExplicitBucketHistogramConfiguration
+            {
+                Boundaries = new[]
+                {
+                    0, 0.005, 0.01, 0.025, 0.05,
+                    0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10
+                }
+            });
+    });
 
 var app = builder.Build();
 
@@ -24,16 +46,18 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
 }
 
+app.MapPrometheusScrapingEndpoint();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.UseSwagger();
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
     app.UseSwaggerUI();
-}
 else
-{
     app.UseHttpsRedirection();
-}
 
 app.MapControllers();
 

@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    chroma.application: "profile-{{ .Values.nameSuffix }}"
+  name: "profile-{{ .Values.nameSuffix }}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      chroma.application: "profile-{{ .Values.nameSuffix }}"
+  template:
+    metadata:
+      labels:
+        chroma.application: "profile-{{ .Values.nameSuffix }}"
+    spec:
+      containers:
+        - image: "harbor.melanievandegraaf.nl/chroma/profile:{{ .Values.deployment.tag }}"
+          name: profile
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          env:
+            - name: Postgres__Host
+              valueFrom:
+                secretKeyRef:
+                  name: profile-postgres-cluster-{{ .Values.nameSuffix }}-app
+                  key: host
+            - name: Postgres__Port
+              valueFrom:
+                secretKeyRef:
+                  name: profile-postgres-cluster-{{ .Values.nameSuffix }}-app
+                  key: port
+            - name: Postgres__Username
+              valueFrom:
+                secretKeyRef:
+                  name: profile-postgres-cluster-{{ .Values.nameSuffix }}-app
+                  key: username
+            - name: Postgres__Password
+              valueFrom:
+                secretKeyRef:
+                  name: profile-postgres-cluster-{{ .Values.nameSuffix }}-app
+                  key: password
+            - name: Postgres__DatabaseName
+              valueFrom:
+                secretKeyRef:
+                  name: profile-postgres-cluster-{{ .Values.nameSuffix }}-app
+                  key: dbname
+            - name: RabbitMQ__Host
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: host
+            - name: RabbitMQ__Port
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: port
+            - name: RabbitMQ__Username
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: username
+            - name: RabbitMQ__Password
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-default-user
+                  key: password
+            - name: Authentication__JwtProfileFilePath
+              value: "/etc/secret/auth/zitadel-jwt-profile.json"
+          volumeMounts:
+            - name: jwt-volume
+              readOnly: true
+              mountPath: "/etc/secret/auth"
+      volumes:
+        - name: jwt-volume
+          secret:
+            secretName: zitadel-api-jwt-key
+      restartPolicy: Always
