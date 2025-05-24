@@ -1,8 +1,8 @@
 using Common.Validation;
 using FluentValidation;
 using Profile.UseCases.Common;
-using Profile.UseCases.Features.GetProfileById;
 using Microsoft.Extensions.DependencyInjection;
+using Profile.UseCases.Features.GetInteractionById;
 
 namespace Profile.UseCases.Extensions;
 

@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using MediatR;
 
-namespace Profile.UseCases.Features.GetProfileById;
+namespace Profile.UseCases.Features.GetInteractionById;
 
 public record GetProfileByIdRequest(Guid Id) : IRequest<GetProfileByIdResponse>;
 

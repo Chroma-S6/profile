@@ -5,6 +5,9 @@ trigger:
 
 pool: "Default"
 
+variables:
+  IsMainOrDev: $[or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq(variables['Build.SourceBranch'], 'refs/heads/dev'))]
+
 jobs:
   - job: versioning
     workspace:
@@ -78,13 +81,12 @@ jobs:
           PathtoPublish: '$(Build.ArtifactStagingDirectory)'
           ArtifactName: 'chroma.profile.contracts'
           publishLocation: 'Container'
-      - task: NuGetCommand@2
+      - task: DotNetCoreCLI@2
         inputs:
           command: 'push'
           packagesToPush: '$(Build.ArtifactStagingDirectory)/**/*.nupkg;!$(Build.ArtifactStagingDirectory)/**/*.symbols.nupkg'
           nuGetFeedType: 'internal'
           publishVstsFeed: '07b541d4-dd33-4644-80e1-027a2833d24c/aa6093e9-3e56-4f70-b606-daa50da652af'
-          allowPackageConflicts: true
   - job: test
     dependsOn: versioning
     steps:
@@ -117,4 +119,26 @@ jobs:
           tags: |
             $(EscapedBranchName)
             $(FullSemVer)
-
+  - job: deployTag
+    condition: and(succeeded(), variables.IsMainOrDev)
+    dependsOn:
+      - versioning
+      - docker
+    variables:
+      - group: ArgoCD
+      - name: EscapedBranchName
+        value: $[ dependencies.versioning.outputs['Version.GitVersion_EscapedBranchName'] ]
+      - name: FullSemVer
+        value: $[ dependencies.versioning.outputs['Version.GitVersion_FullSemver'] ]
+    steps:
+      - checkout: self
+        persistCredentials: true
+      - script: |
+          git tag -f deploy-$(EscapedBranchName)
+          git push -f origin deploy-$(EscapedBranchName)
+        workingDirectory: $(Build.SourcesDirectory)
+      - script: argocd app set profile-$(EscapedBranchName) --helm-set deployment.tag=$(FullSemVer)
+        displayName: argocd set profile version
+        env:
+          ARGOCD_AUTH_TOKEN: $(ARGOCD_AUTH_TOKEN)
+          ARGOCD_SERVER: $(ARGOCD_SERVER)
