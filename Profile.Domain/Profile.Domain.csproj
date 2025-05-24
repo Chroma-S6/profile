@@ -10,9 +10,4 @@
       <ProjectReference Include="..\Profile.Contract\Profile.Contract.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <Folder Include="Entities\" />
-      <Folder Include="Repositories\" />
-    </ItemGroup>
-
 </Project>

@@ -5,3 +5,4 @@ riderModule.iml
 /_ReSharper.Caches/
 .env
 zitadel-jwt-profile.json
+zitadel-service-user-jwt-profile.json

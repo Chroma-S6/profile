@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace Profile.Data.DbContext;
+
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IOptions<PostgresOptions> settings)
     : Microsoft.EntityFrameworkCore.DbContext(options)
 {
@@ -14,6 +15,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<ProfileDbo>(builder =>
         {
             builder.HasKey(e => e.Id);
+            builder.Property(e => e.OwnerUserId);
+            builder.Property(e => e.DisplayName).HasMaxLength(30);
         });
     }
 
