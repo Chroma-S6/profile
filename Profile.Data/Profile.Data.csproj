@@ -8,7 +8,9 @@
 
     <ItemGroup>
         <PackageReference Include="AutoMapper" Version="14.0.0"/>
+        <PackageReference Include="Interaction.Contract" Version="0.6.0" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+        <PackageReference Include="Post.Contract" Version="0.12.0" />
         <PackageReference Include="Zitadel" Version="7.0.28" />
     </ItemGroup>
 
@@ -17,7 +19,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Consumers\" />
       <Folder Include="Mappings\" />
       <Folder Include="Migrations\" />
     </ItemGroup>
