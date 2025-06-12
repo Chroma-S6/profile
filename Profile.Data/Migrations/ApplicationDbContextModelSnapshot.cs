@@ -41,6 +41,22 @@ namespace Profile.Data.Migrations
 
                     b.ToTable("Profiles");
                 });
+
+            modelBuilder.Entity("Profile.Data.Dbo.UserToBeDeletedDbo", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("InteractionDataIsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("PostDataIsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ToBeDeletedDbos");
+                });
 #pragma warning restore 612, 618
         }
     }
