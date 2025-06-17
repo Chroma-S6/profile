@@ -10,6 +10,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<ProfileDbo> Profiles { get; set; }
 
+    public DbSet<UserToBeDeletedDbo> ToBeDeletedDbos { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ProfileDbo>(builder =>
@@ -18,6 +20,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             builder.Property(e => e.OwnerUserId);
             builder.Property(e => e.DisplayName).HasMaxLength(30);
         });
+
+        modelBuilder.Entity<UserToBeDeletedDbo>(builder =>
+        {
+            builder.HasKey(e => e.Id);
+        });
+
     }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

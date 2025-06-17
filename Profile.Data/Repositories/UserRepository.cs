@@ -1,7 +1,11 @@
 using Common.Authentication;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
+using Profile.Data.DbContext;
+using Profile.Data.Dbo;
+using Profile.Domain;
 using Profile.Domain.Repositories.Interfaces;
 using Zitadel.Api;
 using Zitadel.Credentials;
@@ -10,6 +14,7 @@ using Zitadel.User.V2;
 namespace Profile.Data.Repositories;
 
 public class UserRepository(
+    ApplicationDbContext dbContext,
     IConfiguration config,
     IOptions<AuthenticationOptions> authOptions,
     IHostEnvironment environment) : IUserRepository
@@ -44,5 +49,36 @@ public class UserRepository(
         }
 
         return true;
+    }
+
+    public async Task<bool> InitializeDeleteUser(string userId)
+    {
+        dbContext.ToBeDeletedDbos.Add(new UserToBeDeletedDbo
+        {
+            Id = userId,
+            PostDataIsDeleted = false,
+            InteractionDataIsDeleted = false
+        });
+
+        return await dbContext.SaveChangesAsync() >= 1;
+    }
+
+    public async Task<bool> RegisterServiceAsDeleted(string userId, UserDataService service)
+    {
+        switch (service)
+        {
+            case UserDataService.Post:
+                await dbContext.ToBeDeletedDbos.ExecuteUpdateAsync(x => x.SetProperty(y => y.PostDataIsDeleted, true));
+                break;
+            case UserDataService.Interaction:
+                await dbContext.ToBeDeletedDbos.ExecuteUpdateAsync(x => x.SetProperty(y => y.InteractionDataIsDeleted, true));
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(service), service, null);
+        }
+
+
+        return await dbContext.ToBeDeletedDbos.AnyAsync(x =>
+            x.Id == userId && x.InteractionDataIsDeleted && x.PostDataIsDeleted);
     }
 }

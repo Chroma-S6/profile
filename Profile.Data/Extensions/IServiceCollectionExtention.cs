@@ -1,9 +1,11 @@
 ﻿using Common;
 using Common.Authentication;
+using Common.Messaging;
 using Profile.Data.DbContext;
 using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Profile.Data.Consumers;
 using Profile.Data.Repositories;
 using Profile.Domain.Repositories.Interfaces;
 
@@ -13,14 +15,13 @@ public static class IServiceCollectionExtension
 {
     public static IServiceCollection AddData(this IServiceCollection collection, IConfiguration configuration, bool isDevelopment)
     {
-        // collection.AddTransient<IPostRepository, PostRepository>();
         collection.Configure<PostgresOptions>(configuration.GetSection(PostgresOptions.Key));
         collection.Configure<AuthenticationOptions>(configuration.GetSection(AuthenticationOptions.Key));
 
-        collection.AddMassTransit(x =>
+        collection.AddMessaging(configuration, x =>
         {
-            // x.AddConsumer<PostCreatedConsumer>();
-            x.UsingRabbitMq((context, cfg) => cfg.ConfigureEndpoints(context));
+            x.AddConfigureEndpointsCallback((_, _, cfg) => { cfg.UseMessageRetry(r => r.Immediate(5)); });
+            x.AddConsumer<UserConsumer>();
         });
 
         collection.AddTransient<IUserRepository, UserRepository>();

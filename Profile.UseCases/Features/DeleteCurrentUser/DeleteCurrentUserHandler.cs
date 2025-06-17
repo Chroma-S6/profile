@@ -21,6 +21,8 @@ public class DeleteCurrentUserHandler(
         if (!authenticationUtility.TryGetUserId(out var userId))
             return new DeleteCurrentUserResponse(FailureType.User, ["No user found."]);
 
+        await repository.InitializeDeleteUser(userId!);
+
         await publishEndpoint.Publish(new UserToBeDeleted(userId!), cancellationToken);
 
         return new DeleteCurrentUserResponse();
