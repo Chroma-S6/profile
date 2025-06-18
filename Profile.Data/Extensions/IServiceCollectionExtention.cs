@@ -21,7 +21,7 @@ public static class IServiceCollectionExtension
         collection.AddMessaging(configuration, x =>
         {
             x.AddConfigureEndpointsCallback((_, _, cfg) => { cfg.UseMessageRetry(r => r.Immediate(5)); });
-            x.AddConsumer<UserConsumer>();
+            x.AddConsumer<ProfileUserConsumer>();
         });
 
         collection.AddTransient<IUserRepository, UserRepository>();
