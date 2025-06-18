@@ -10,7 +10,7 @@ using Profile.Domain.Repositories.Interfaces;
 
 namespace Profile.Data.Consumers;
 
-public class UserConsumer(IUserRepository userRepository) : IConsumer<InteractionUserDataDeleted>, IConsumer<PostUserDataDeleted>
+public class ProfileUserConsumer(IUserRepository userRepository) : IConsumer<InteractionUserDataDeleted>, IConsumer<PostUserDataDeleted>
 {
     public async Task Consume(ConsumeContext<InteractionUserDataDeleted> context)
     {
